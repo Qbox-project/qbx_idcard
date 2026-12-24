@@ -231,16 +231,17 @@ function photos.get(id)
     return value
 end
 
----@param citizenid string?
----@return integer?
 function photos.initialize()
     ready = true
 end
 
+---@return boolean
 function photos.ready()
     return ready
 end
 
+---@param citizenid string?
+---@return integer?
 function photos.current(citizenid)
     if type(citizenid) ~= 'string' or citizenid == '' then return end
 
@@ -359,6 +360,8 @@ function photos.collect()
     return total
 end
 
+---@param cardId string
+---@return { citizenid: string, photo: string }?
 function photos.oldCard(cardId)
     return provider.oldCard(cardId)
 end

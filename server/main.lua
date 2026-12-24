@@ -72,10 +72,15 @@ lib.callback.register(event('server:photo'), function(src, token, photoId)
     return shows.photo(src, token, photoId)
 end)
 
+---@param src integer
+---@return integer? photoId
 exports('updatePhoto', function(src)
     return cards.retake(src)
 end)
 
+---@param src integer
+---@param name string
+---@return boolean issued
 exports('issueCard', function(src, name)
     return cards.issue(src, name)
 end)
@@ -100,6 +105,9 @@ local function cardList(items)
     return list
 end
 
+---@param src integer
+---@param items string|string[]
+---@return table? metadata of the first known card
 exports('GetMetaLicense', function(src, items)
     local list = cardList(items)
 
@@ -111,6 +119,8 @@ exports('GetMetaLicense', function(src, items)
 
 end)
 
+---@param src integer
+---@param items string|string[]
 exports('CreateMetaLicense', function(src, items)
     local list = cardList(items)
 

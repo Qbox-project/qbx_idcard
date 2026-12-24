@@ -42,6 +42,8 @@ local queuedPose = {}
 local watching = false
 local photoBudgets = {}
 
+---@param src integer
+---@return boolean
 function shows.photoBudget(src)
     local now = GetGameTimer()
     local entry = photoBudgets[src]
@@ -495,8 +497,10 @@ function shows.card(src, token)
     return { ok = true, holder = show.holder, card = show.card, cardId = show.cardId, photoId = show.photoId, legacyPhoto = show.legacyPhoto ~= nil }
 end
 
+---@param src integer
 ---@param token string
----@return boolean
+---@param photoId integer?
+---@return { ok: boolean, reason?: string, photo?: string }
 function shows.photo(src, token, photoId)
     local show = active[token]
     if not show or show.photoId ~= photoId or (not photoId and not show.legacyPhoto) then return { ok = false, reason = 'not_found' } end
@@ -510,6 +514,8 @@ function shows.photo(src, token, photoId)
     return photo and { ok = true, photo = photo } or { ok = false, reason = 'missing' }
 end
 
+---@param token string
+---@return boolean
 function shows.exists(token)
     return active[token] ~= nil
 end

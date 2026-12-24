@@ -335,6 +335,10 @@ local function photoIdForCard(src, metadata)
     return (photos.forCard(metadata.cardId))
 end
 
+---@param src integer
+---@param metadata table
+---@return integer? photoId
+---@return string? legacyPhoto
 function cards.photoId(src, metadata)
     if not photos.ready() or locked[src] then return end
 
@@ -349,6 +353,8 @@ function cards.photoId(src, metadata)
     return nil, photos.legacy(metadata.mugShot)
 end
 
+---@param src integer
+---@return integer?
 function cards.retake(src)
     if not photos.ready() or locked[src] then return end
 

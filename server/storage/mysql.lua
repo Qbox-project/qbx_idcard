@@ -45,6 +45,8 @@ end
 -- The previous in-hand PR used this table; keep it untouched for lazy conversion.
 local hasLegacy
 
+---@param cardId string
+---@return { citizenid: string, photo: string }?
 function provider.oldCard(cardId)
     if hasLegacy == nil then
         hasLegacy = MySQL.scalar.await('SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?', { 'qbx_idcard_photos' }) ~= nil
