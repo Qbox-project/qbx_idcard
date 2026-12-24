@@ -5,7 +5,7 @@ Physical ID cards for Qbox. The card is a real prop in the player's hand. Its fr
 - **Show (E):** hold the card up. The player you face gets a close-up of it.
 - **Hand over (J):** the other player has to accept (rebind it under Settings > Key Bindings > FiveM). The card then moves into their hand and they can look at it, flip it and hand it back. If they walk away or disconnect, it returns to the owner.
 - **Look (F):** close-up camera. Move the mouse to tilt the card and catch the hologram, press Space to flip it to the back.
-- The photo is taken when the card is issued and stays on that card.
+- The photo is taken with the character's first card and reused for new ones. Each card keeps the photo it was issued with.
 - The design is a modern state ID: a dark front with security-print lines, a hologram and a machine-readable zone, and a light back with a barcode and the state seal. Each card type has its own accent colour. The badge shows `issuer.emblem` from `configs/server.lua` (the Qbox duck by default), and the seal follows `issuer.state`.
 
 ## Requirements
@@ -15,11 +15,11 @@ Physical ID cards for Qbox. The card is a real prop in the player's hand. Its fr
 - qbx_core
 - ox_inventory
 
-The three tables in `sql/schema.sql` are created on first start. Import that file yourself if your database user may not create tables. `qbx_idcard_photo_store` stores each unique WebP, JPEG or PNG photo once as binary bytes, deduplicated by SHA-256. `qbx_idcard_cards` holds immutable card-to-photo references and `qbx_idcard_profiles` holds each character's current photo. Inventory metadata contains only a photo ID.
+The three tables in `sql/schema.sql` are created on first start. Import that file yourself if your database user may not create tables; without them no card can be issued. `qbx_idcard_photo_store` stores each unique WebP, JPEG or PNG photo once as binary bytes, deduplicated by SHA-256. `qbx_idcard_cards` holds immutable card-to-photo references and `qbx_idcard_profiles` holds each character's current photo. New cards carry only the photo's ID in their inventory metadata; cards from the old version keep their `mugShot` there too.
 
 New cards reuse the character's current photo. Admins can retake it with `/idcardphoto [id]` or the server export `updatePhoto(source)`; existing cards keep their original photo. `photos.retakeOnIssue` opts into a retake for each newly issued card. Viewers download photos separately through an authorized, rate-limited callback, with bounded client and server caches.
 
-Unused photos are removed after the configured grace period (60 minutes), every 24 hours or with `/idcardcleanup`. Neither cards nor character profiles may reference a photo being removed. Configure this and the storage provider in `configs/server.lua`; no external image host is required.
+Unused photos are removed after the configured grace period (60 minutes): when the resource starts, every 24 hours and with `/idcardcleanup`. Neither cards nor character profiles may reference a photo being removed. Configure this and the storage provider in `configs/server.lua`; no external image host is required.
 
 Upgrading the earlier in-hand version: keep `qbx_idcard_photos`. Its rows are imported lazily when the corresponding card is used. Images over 60 KB or 256 pixels are re-encoded first, only by the client of the character named on the card; until then the card shows the original. Failed conversions retain the old row for retry. The old table is never dropped automatically. Original inventory `mugShot` photos are imported on first use too.
 
@@ -79,7 +79,7 @@ Drop-in replacement for the default setup. If you changed the old `config/shared
 - `exports.qbx_idcard:GetMetaLicense(source, items)` and `exports.qbx_idcard:CreateMetaLicense(source, items)` still work, so `qbx_core` starter items and `qbx_cityhall` keep giving cards.
 - Card metadata keeps the old fields (`cardtype`, `citizenid`, `firstname`, `lastname`, `birthdate`, `sex`, `nationality`, `badge`), and the inventory tooltip shows the same details.
 - Cards players already own keep working. The first time one is used, it gets a card number, and its saved `mugShot` becomes the card photo (a new photo is taken if it has none or an unusable one, such as a web address).
-- The server event `um-idcard:server:sendData` still shows a card. The popup is gone, and with it the `um-idcard:client:*` events.
+- The server event `um-idcard:server:sendData` still shows a card, but only if the player carries that item. The popup is gone, and with it the `um-idcard:client:*` events.
 - `MugShotBase64` is no longer needed.
 - Job badges from the old config are not drawn on the new cards.
 - The old `config/shared.lua` is no longer read. Card types you added to its `licenses` go into `cards` in `configs/server.lua`. Until then those items do nothing when used, and the server console warns when a resource asks for one.
