@@ -313,11 +313,7 @@ function photos.legacy(imageURL)
         or imageURL:match('^nui://' .. resourcePattern .. '/web/mugshots/(.+)$')
         or imageURL:match('^web/mugshots/(.+)$') or imageURL:match('^mugshots/(.+)$')
         or (not imageURL:find('[/\\:]') and imageURL)
-    if not path then
-        if #imageURL <= 2048 and imageURL:match('^https?://[^%s]+$') then return imageURL end
-
-        return
-    end
+    if not path then return end
 
     local name, extension = path:match('^([%w_%-]+)%.([%a]+)$')
     if not name and path:match('^[%w_%-]+$') then name, extension = path, 'png' end

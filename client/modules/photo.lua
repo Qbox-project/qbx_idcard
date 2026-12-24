@@ -48,7 +48,7 @@ function photo.capture(source)
     if not ready and not pcall(lib.waitFor, function() return ready or nil end, nil, NUI_TIMEOUT) then return end
 
     if type(source) == 'string' then
-        if #source > MAX_SOURCE or not (source:find('^data:image/') or source:match('^https?://')) then return end
+        if #source > MAX_SOURCE or not source:find('^data:image/') then return end
 
         return encode({ source = source })
     end

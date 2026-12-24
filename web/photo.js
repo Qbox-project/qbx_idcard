@@ -53,7 +53,7 @@ window.addEventListener('message', (event) => {
   const data = event.data;
   if (!data || data.action !== 'photo') return;
 
-  if (typeof data.source === 'string' && (data.source.startsWith('data:image/') || /^https?:\/\//.test(data.source))) capture(data.id, data.source);
+  if (typeof data.source === 'string' && data.source.startsWith('data:image/')) capture(data.id, data.source);
   else if (typeof data.txd === 'string') capture(data.id, `https://nui-img/${data.txd}/${data.txd}?t=${Date.now()}`);
 });
 
