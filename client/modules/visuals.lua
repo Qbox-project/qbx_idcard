@@ -210,7 +210,7 @@ local function build(serverId, state, ped)
             local loaded = photocache.get(token, data.photoId)
             local now = holders[serverId]
 
-            if loaded and now and now.token == token and slot.dui == dui then
+            if loaded and now and now.token == token and slot.owner == serverId and slot.dui == dui then
                 dui:sendMessage({ action = 'card', card = data.card, photo = loaded })
             end
 
