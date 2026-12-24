@@ -17,7 +17,10 @@ local KEYS <const> = {
     accept = 246,
 }
 
-local BLOCKED <const> = { 24, 25, 37, 44, 140, 141, 142, 143, 257, 263, 264, KEYS.flash, KEYS.inspect, KEYS.close }
+local VEHICLE_EXIT <const> = 75
+local VEHICLE_HORN <const> = 86
+
+local BLOCKED <const> = { 24, 25, 37, 44, 140, 141, 142, 143, 257, 263, 264, KEYS.flash, KEYS.inspect, KEYS.close, VEHICLE_EXIT, VEHICLE_HORN }
 
 local GIVE <const> = {
     dict = 'mp_common',
@@ -419,6 +422,7 @@ function holder.glance(serverId)
             if not offer then
                 prompt(PROMPTS.look)
                 DisableControlAction(0, KEYS.inspect, true)
+                DisableControlAction(0, VEHICLE_EXIT, true)
 
                 if IsDisabledControlJustPressed(0, KEYS.inspect) then
                     look = nil
