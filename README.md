@@ -15,13 +15,13 @@ Physical ID cards for Qbox. The card is a real prop in the player's hand. Its fr
 - qbx_core
 - ox_inventory
 
-The three tables in `sql/schema.sql` are created on first start. `qbx_idcard_photo_store` stores each unique WebP/JPEG once as binary bytes, deduplicated by SHA-256. `qbx_idcard_cards` holds immutable card-to-photo references and `qbx_idcard_profiles` holds each character's current photo. Inventory metadata contains only a photo ID.
+The three tables in `sql/schema.sql` are created on first start. `qbx_idcard_photo_store` stores each unique WebP, JPEG or PNG photo once as binary bytes, deduplicated by SHA-256. `qbx_idcard_cards` holds immutable card-to-photo references and `qbx_idcard_profiles` holds each character's current photo. Inventory metadata contains only a photo ID.
 
 New cards reuse the character's current photo. Admins can retake it with `/idcardphoto [id]` or the server export `updatePhoto(source)`; existing cards keep their original photo. `photos.retakeOnIssue` opts into a retake for each newly issued card. Viewers download photos separately through an authorized, rate-limited callback, with bounded client and server caches.
 
 Unused photos are removed after the configured grace period (60 minutes), every 24 hours or with `/idcardcleanup`. Neither cards nor character profiles may reference a photo being removed. Configure this and the storage provider in `configs/server.lua`; no external image host is required.
 
-Upgrading the earlier in-hand version: keep `qbx_idcard_photos`. Its rows are imported lazily when the corresponding card is used; PNG or oversized legacy images are re-encoded by the owner's client before validation and storage. Failed conversions retain the old row for retry. The old table is never dropped automatically. Original inventory `mugShot` photos are imported on first use too.
+Upgrading the earlier in-hand version: keep `qbx_idcard_photos`. Its rows are imported lazily when the corresponding card is used. Images over 60 KB or 256 pixels are re-encoded first, only by the client of the character named on the card; until then the card shows the original. Failed conversions retain the old row for retry. The old table is never dropped automatically. Original inventory `mugShot` photos are imported on first use too.
 
 ## Items
 
@@ -73,15 +73,16 @@ Prompts, notifications, the key binding and the `/issueid` help use ox_lib local
 
 ## Upgrading from the old qbx_idcard
 
-Drop-in replacement. Nothing else needs to change.
+Drop-in replacement for the default setup. If you changed the old `config/shared.lua`, see the last point.
 
 - Same item names: `id_card`, `driver_license`, `weaponlicense`, `lawyerpass`.
 - `exports.qbx_idcard:GetMetaLicense(source, items)` and `exports.qbx_idcard:CreateMetaLicense(source, items)` still work, so `qbx_core` starter items and `qbx_cityhall` keep giving cards.
 - Card metadata keeps the old fields (`cardtype`, `citizenid`, `firstname`, `lastname`, `birthdate`, `sex`, `nationality`, `badge`), and the inventory tooltip shows the same details.
-- Cards players already own keep working. The first time one is used, it gets a card number, and its saved `mugShot` becomes the card photo (a new photo is taken only if it has none).
-- The server event `um-idcard:server:sendData` still shows a card.
+- Cards players already own keep working. The first time one is used, it gets a card number, and its saved `mugShot` becomes the card photo (a new photo is taken if it has none or an unusable one, such as a web address).
+- The server event `um-idcard:server:sendData` still shows a card. The popup is gone, and with it the `um-idcard:client:*` events.
 - `MugShotBase64` is no longer needed.
 - Job badges from the old config are not drawn on the new cards.
+- The old `config/shared.lua` is no longer read. Card types you added to its `licenses` go into `cards` in `configs/server.lua`. Until then those items do nothing when used, and the server console warns when a resource asks for one.
 
 Card types, text, validity and server distance checks are in `configs/server.lua`. Hand offsets and client distances are in `configs/client.lua`, and the show time is in `configs/shared.lua`.
 
@@ -89,3 +90,8 @@ Card types, text, validity and server distance checks are in `configs/server.lua
 
 - [Geist](https://vercel.com/font) and [Commit Mono](https://commitmono.com) fonts, SIL Open Font License.
 - Duck logo by the [Qbox Project](https://github.com/Qbox-project).
+- Replaces the fork of [um-idcard](https://github.com/alp1x/um-idcard) by uyuyorum that this resource used to be.
+
+## License
+
+[GNU General Public License v3.0](LICENSE)
