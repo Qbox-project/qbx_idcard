@@ -55,9 +55,9 @@ function photo.capture(source)
 
     local ped = cache.ped
     local handle = RegisterPedheadshotTransparent(ped)
-    if not handle or handle < 0 then handle = RegisterPedheadshot(ped) end
+    if not handle or handle <= 0 then handle = RegisterPedheadshot(ped) end
 
-    if not handle or handle < 0 then return end
+    if not handle or handle <= 0 then return end
 
     if not headshotReady(handle) then
         UnregisterPedheadshot(handle)
