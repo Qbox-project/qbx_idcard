@@ -162,6 +162,12 @@ local function finish(show, message)
 
 end
 
+---@param show IdCardShow
+local function sendBack(show)
+    notify(show.holder, locale('notify.gave_back'))
+    finish(show, locale('notify.returned'))
+end
+
 ---@param src integer
 ---@return boolean
 function shows.free(src)
@@ -255,8 +261,7 @@ local function watch()
                     elseif lent and not online(show.holder) then
                         finish(show, locale('notify.returned'))
                     elseif lent and not near(show.owner, show.holder, config.tolerance.keep) then
-                        notify(show.holder, locale('notify.gave_back'))
-                        finish(show, locale('notify.returned'))
+                        sendBack(show)
                     elseif incapacitated(show.holder) then
                         finish(show, lent and locale('notify.returned') or nil)
                     end
@@ -480,12 +485,8 @@ function shows.giveBack(src)
     local show = heldBy(src)
     if not show or show.owner == src then return end
 
-    local close = near(src, show.owner, config.tolerance.give)
-
-    if not close or byHolder[show.owner] or offers[show.owner] then
-        if not onFoot(src) then return finish(show, locale('notify.returned')) end
-
-        return notify(src, locale(close and 'notify.hands_full' or 'notify.get_closer'), 'error')
+    if not near(src, show.owner, config.tolerance.give) or byHolder[show.owner] or offers[show.owner] then
+        return sendBack(show)
     end
 
     moveTo(show, show.owner)

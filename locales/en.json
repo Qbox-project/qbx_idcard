@@ -11,8 +11,6 @@
     "holding_out": "Holding it out...",
     "refused": "They did not take it.",
     "too_late": "Too late.",
-    "get_closer": "Get closer to hand it back.",
-    "hands_full": "They have their hands full.",
     "unknown_card": "Unknown card type.",
     "card_issued": "Card issued.",
     "card_not_issued": "Could not issue the card.",

@@ -11,8 +11,6 @@
     "holding_out": "Estendendo o cartão...",
     "refused": "Essa pessoa não pegou.",
     "too_late": "Tarde demais.",
-    "get_closer": "Chegue mais perto para devolver.",
-    "hands_full": "Essa pessoa está com as mãos ocupadas.",
     "unknown_card": "Tipo de cartão desconhecido.",
     "card_issued": "Cartão emitido.",
     "card_not_issued": "Não foi possível emitir o cartão.",
