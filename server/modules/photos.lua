@@ -157,18 +157,16 @@ local function pngSize(head)
 end
 
 ---@param data any
----@param legacy? boolean
 ---@return { body: string, mime: string, bytes: integer }?
-function photos.inspect(data, legacy)
-    local limit = legacy and MAX_LEGACY or MAX_BYTES
-    if type(data) ~= 'string' or #data > limit * 4 // 3 + 64 then return end
+function photos.inspect(data)
+    if type(data) ~= 'string' or #data > MAX_BYTES * 4 // 3 + 64 then return end
 
     local body = data:match('^data:image/%a+;base64,([%w%+/]+=?=?)$')
     if not body or #body % 4 ~= 0 then return end
 
     local padding = body:sub(-2) == '==' and 2 or body:sub(-1) == '=' and 1 or 0
     local bytes = #body // 4 * 3 - padding
-    if bytes < (legacy and 1 or MIN_BYTES) or bytes > limit then return end
+    if bytes < MIN_BYTES or bytes > MAX_BYTES then return end
 
     local head = decode(body:sub(1, HEADER_CHARS))
     local width, height = webpSize(head, bytes)
@@ -182,14 +180,15 @@ function photos.inspect(data, legacy)
 
     end
 
-    if not width and legacy then
+    if not width then
         width, height = pngSize(head)
         mime = width and 'image/png'
+
+        if width and decode(body:sub(-16)):sub(-8, -5) ~= 'IEND' then return end
+
     end
 
-    if not width or width < 1 or height < 1 then return end
-
-    if not legacy and (width > MAX_SIZE or height > MAX_SIZE) then return end
+    if not width or width < 1 or height < 1 or width > MAX_SIZE or height > MAX_SIZE then return end
 
     return { body = body, mime = mime, bytes = bytes }
 end
