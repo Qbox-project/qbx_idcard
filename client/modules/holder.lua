@@ -20,7 +20,7 @@ local KEYS <const> = {
 local VEHICLE_EXIT <const> = 75
 local VEHICLE_HORN <const> = 86
 
-local BLOCKED <const> = { 24, 25, 37, 44, 140, 141, 142, 143, 257, 263, 264, KEYS.flash, KEYS.inspect, KEYS.close, VEHICLE_EXIT, VEHICLE_HORN }
+local BLOCKED <const> = { 24, 25, 37, 44, 140, 141, 142, 143, 257, 263, 264, KEYS.flash, KEYS.inspect, KEYS.close, VEHICLE_HORN }
 
 local GIVE <const> = {
     dict = 'mp_common',
@@ -69,6 +69,7 @@ local PROMPTS <const> = {
 ---@field mode 'hold'|'flash'|'inspect'
 ---@field back boolean
 ---@field anim { dict: string, clip: string }?
+---@field loading { dict: string, clip: string }?
 ---@field flashUntil integer
 ---@field pauseUntil integer
 ---@field inputAfter integer
@@ -136,20 +137,28 @@ end
 
 ---@param anim { dict: string, clip: string }
 local function play(anim)
-    local ped = cache.ped
     local current = holding
-    lib.requestAnimDict(anim.dict)
+    if not current or current.loading == anim then return end
 
-    if holding ~= current then return RemoveAnimDict(anim.dict) end
+    current.loading = anim
 
-    if holding and holding.anim and (holding.anim.dict ~= anim.dict or holding.anim.clip ~= anim.clip) then
-        StopAnimTask(ped, holding.anim.dict, holding.anim.clip, 2.0)
-    end
+    CreateThread(function()
+        local loaded = pcall(lib.requestAnimDict, anim.dict)
+        local wanted = holding == current and current.loading == anim
+        if current.loading == anim then current.loading = nil end
 
-    lib.playAnim(ped, anim.dict, anim.clip, 3.0, 3.0, -1, 49)
+        if not loaded then return end
 
-    if holding then holding.anim = { dict = anim.dict, clip = anim.clip } end
+        if not wanted then return RemoveAnimDict(anim.dict) end
 
+        local ped = cache.ped
+        if current.anim and (current.anim.dict ~= anim.dict or current.anim.clip ~= anim.clip) then
+            StopAnimTask(ped, current.anim.dict, current.anim.clip, 2.0)
+        end
+
+        lib.playAnim(ped, anim.dict, anim.clip, 3.0, 3.0, -1, 49)
+        current.anim = { dict = anim.dict, clip = anim.clip }
+    end)
 end
 
 local function sendPose()
@@ -283,9 +292,14 @@ function holder.start(token, own)
     lib.disableControls:Add(BLOCKED)
     handoverKey:disable(false)
 
+    local current = holding
+
     CreateThread(function()
-        while holding and holding.token == token do
+        while holding == current do
             lib.disableControls()
+
+            if current.mode ~= 'flash' then DisableControlAction(0, VEHICLE_EXIT, true) end
+
             Wait(0)
         end
 
@@ -297,7 +311,7 @@ function holder.start(token, own)
     CreateThread(function()
         local nextCheck = 0
 
-        while holding and holding.token == token do
+        while holding == current do
             local now = GetGameTimer()
 
             if holding.mode == 'hold' then
