@@ -122,6 +122,14 @@ local function clearState(holder)
 
 end
 
+---@param token string
+local function clearCardThrottle(token)
+    local key = ('card:%s'):format(token)
+
+    for _, entry in pairs(last) do entry[key] = nil end
+
+end
+
 ---@param show IdCardShow
 ---@param message? string
 local function finish(show, message)
@@ -146,10 +154,7 @@ local function finish(show, message)
 
     end
 
-    local key = ('card:%s'):format(show.token)
-
-    for _, entry in pairs(last) do entry[key] = nil end
-
+    clearCardThrottle(show.token)
     clearState(show.holder)
     TriggerClientEvent(event('client:release'), show.holder, show.token)
 
@@ -308,6 +313,7 @@ local function moveTo(show, holder)
         show.back = false
         byHolder[holder] = show.token
 
+        clearCardThrottle(show.token)
         publish(show)
         TriggerClientEvent(event('client:hold'), holder, show.token, holder == show.owner)
     end)
