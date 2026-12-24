@@ -137,6 +137,10 @@ end
 ---@param anim { dict: string, clip: string }
 local function play(anim)
     local ped = cache.ped
+    local current = holding
+    lib.requestAnimDict(anim.dict)
+
+    if holding ~= current then return RemoveAnimDict(anim.dict) end
 
     if holding and holding.anim and (holding.anim.dict ~= anim.dict or holding.anim.clip ~= anim.clip) then
         StopAnimTask(ped, holding.anim.dict, holding.anim.clip, 2.0)
