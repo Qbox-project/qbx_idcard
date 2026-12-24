@@ -275,7 +275,7 @@ function holder.start(token, own)
     bridge.setBusy(true)
     lib.disableControls:Add(BLOCKED)
     handoverKey:disable(false)
-    SetCurrentPedWeapon(cache.ped, `WEAPON_UNARMED`, true)
+    bridge.disarm()
     play(poseAnim('hold'))
 
     CreateThread(function()

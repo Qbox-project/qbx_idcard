@@ -9,6 +9,12 @@ function bridge.notify(text, kind)
     lib.notify({ title = locale('notify.title'), description = text, type = (kind == nil or kind == 'info') and 'inform' or kind })
 end
 
+function bridge.disarm()
+    if exports.ox_inventory:getCurrentWeapon() then TriggerEvent('ox_inventory:disarm', true) end
+
+    SetCurrentPedWeapon(cache.ped, `WEAPON_UNARMED`, true)
+end
+
 ---@param busy boolean
 function bridge.setBusy(busy)
     local state = LocalPlayer.state
