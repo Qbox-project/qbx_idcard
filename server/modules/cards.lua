@@ -6,6 +6,7 @@ local qbx = exports.qbx_core
 
 local cards = {}
 
+local MAX_NAME <const> = 40
 local YEAR <const> = 365 * 24 * 60 * 60
 local PHOTO_EVENT <const> = ('%s:client:photo'):format(cache.resource)
 
@@ -18,7 +19,9 @@ local locked = {}
 local function text(value, fallback)
     if type(value) ~= 'string' or value == '' then return fallback end
 
-    return value:sub(1, 40)
+    if not utf8.len(value) then return value:sub(1, MAX_NAME) end
+
+    return value:sub(1, (utf8.offset(value, MAX_NAME + 1) or 0) - 1)
 end
 
 ---@param birthdate any
