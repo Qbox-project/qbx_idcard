@@ -54,15 +54,6 @@ for i = 1, POOL do
     slots[i] = { index = i, model = joaat(name), txd = name, pageReady = false, rendered = false }
 end
 
----@return IdCardSlot?
-local function takeSlot()
-    for i = 1, #slots do
-        if not slots[i].owner then return slots[i] end
-
-    end
-
-end
-
 ---@param slot IdCardSlot
 local function ensurePage(slot)
     if slot.dui then return end
@@ -143,6 +134,22 @@ local function remove(serverId)
     visual.slot.owner = nil
 end
 
+---@param serverId integer
+---@return IdCardSlot?
+local function takeSlot(serverId)
+    for i = 1, #slots do
+        if not slots[i].owner then return slots[i] end
+
+    end
+
+    local other = serverId == cache.serverId and next(active)
+    if not other then return end
+
+    remove(other)
+
+    return takeSlot(serverId)
+end
+
 ---@param token string
 local function forget(token)
     for _, state in pairs(holders) do
@@ -176,7 +183,7 @@ local function build(serverId, state, ped)
         return visuals.update(serverId, nil)
     end
 
-    local slot = data and takeSlot()
+    local slot = data and takeSlot(serverId)
     if not slot then
         building[serverId] = nil
 
