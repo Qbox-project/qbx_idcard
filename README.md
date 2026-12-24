@@ -15,7 +15,7 @@ Physical ID cards for Qbox. The card is a real prop in the player's hand. Its fr
 - qbx_core
 - ox_inventory
 
-The three tables in `sql/schema.sql` are created on first start. `qbx_idcard_photo_store` stores each unique WebP, JPEG or PNG photo once as binary bytes, deduplicated by SHA-256. `qbx_idcard_cards` holds immutable card-to-photo references and `qbx_idcard_profiles` holds each character's current photo. Inventory metadata contains only a photo ID.
+The three tables in `sql/schema.sql` are created on first start. Import that file yourself if your database user may not create tables. `qbx_idcard_photo_store` stores each unique WebP, JPEG or PNG photo once as binary bytes, deduplicated by SHA-256. `qbx_idcard_cards` holds immutable card-to-photo references and `qbx_idcard_profiles` holds each character's current photo. Inventory metadata contains only a photo ID.
 
 New cards reuse the character's current photo. Admins can retake it with `/idcardphoto [id]` or the server export `updatePhoto(source)`; existing cards keep their original photo. `photos.retakeOnIssue` opts into a retake for each newly issued card. Viewers download photos separately through an authorized, rate-limited callback, with bounded client and server caches.
 

@@ -8,7 +8,11 @@ local resource = cache.resource
 
 MySQL.ready(function()
     for statement in LoadResourceFile(resource, 'sql/schema.sql'):gmatch('[^;]+') do
-        if statement:find('%S') then MySQL.query.await(statement) end
+        if statement:find('%S') then
+            local ok, err = pcall(MySQL.query.await, statement)
+            if not ok then lib.print.error(err) end
+
+        end
 
     end
 
