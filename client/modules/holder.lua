@@ -320,6 +320,8 @@ function holder.start(token, own)
             elseif holding.mode == 'flash' then
                 prompt(nil)
 
+                if IsDisabledControlJustPressed(0, KEYS.close) then putAway() end
+
                 if now >= holding.flashUntil then
                     holding.mode = 'hold'
                     play(poseAnim('hold'))
