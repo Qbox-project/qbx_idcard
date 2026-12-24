@@ -37,7 +37,7 @@ local offers = {}
 local incoming = {}
 ---@type table<integer, table<string, integer>>
 local last = {}
----@type table<integer, { pose: string, back: boolean }>
+---@type table<integer, { pose: string, back: boolean }|false> false while a timer runs with nothing left to apply
 local queuedPose = {}
 local watching = false
 local photoBudgets = {}
@@ -392,7 +392,7 @@ end
 ---@param back boolean
 function shows.pose(src, pose, back)
     if not shows.throttle(src, 'pose', 150) then
-        if not queuedPose[src] then
+        if queuedPose[src] == nil then
             SetTimeout(160, function()
                 local queued = queuedPose[src]
                 queuedPose[src] = nil
@@ -407,7 +407,7 @@ function shows.pose(src, pose, back)
         return
     end
 
-    queuedPose[src] = nil
+    if queuedPose[src] then queuedPose[src] = false end
 
     local show = applyPose(src, pose, back)
     if not show or pose ~= 'flash' or not shows.throttle(src, 'flash', shared.flashTime) then return end
