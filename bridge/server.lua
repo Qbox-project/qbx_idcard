@@ -70,8 +70,11 @@ end
 ---@return boolean
 function bridge.incapacitated(src)
     local state = Player(src).state
+    if state.isDead == true or state.isCuffed == true or state.handcuffed == true then return true end
 
-    return state.isDead == true or state.isCuffed == true or state.handcuffed == true
+    local player = qbx:GetPlayer(src)
+
+    return player ~= nil and player.PlayerData.metadata.ishandcuffed == true
 end
 
 ---@param names table<string, true>
