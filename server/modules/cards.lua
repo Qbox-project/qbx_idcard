@@ -171,10 +171,9 @@ local function stamp(src, name, slot)
     local mugShot = original.mugShot
     local old = photos.legacy(mugShot)
     local converted = old and (photos.inspect(old) and old or ownsIdentity and capturePhoto(src, old))
-    if mugShot and not old then return end
 
     metadata.photoId = converted and photos.store(converted) or nil
-    if not mugShot and ownsIdentity then metadata.photoId = currentPhoto(src, metadata.citizenid) end
+    if not old and ownsIdentity then metadata.photoId = currentPhoto(src, metadata.citizenid) end
 
     if metadata.photoId and ownsIdentity then photos.seedCurrent(metadata.citizenid, metadata.photoId) end
 
@@ -188,7 +187,7 @@ local function stamp(src, name, slot)
 
     if not bridge.setMetadata(src, slot, merged) then return end
 
-    if metadata.photoId or not mugShot then photos.link(metadata.cardId, metadata.citizenid, metadata.photoId) end
+    if metadata.photoId or not old then photos.link(metadata.cardId, metadata.citizenid, metadata.photoId) end
 
     return merged
 end
@@ -300,11 +299,8 @@ local function photoIdForCard(src, metadata)
     if photoId then return photoId end
 
     local old = photos.oldCard(metadata.cardId)
-    local source = old and old.photo or metadata.mugShot
-    if source then
-        local original = photos.legacy(source)
-        if not original then return end
-
+    local original = photos.legacy(old and old.photo or metadata.mugShot)
+    if original then
         local citizenid = old and old.citizenid or metadata.citizenid
         local own = isCitizen(src, citizenid)
         local data = photos.inspect(original) and original or own and capturePhoto(src, original)
