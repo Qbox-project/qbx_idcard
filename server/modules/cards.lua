@@ -162,7 +162,7 @@ local function stamp(src, name, slot)
     if not blank(src, name, slot) then return end
 
     local metadata = newMetadata(src, name)
-    if not metadata then return end
+    if not metadata or not isCitizen(src, metadata.citizenid) then return end
 
     local original = bridge.getSlot(src, slot).metadata
     for key, value in pairs(original) do metadata[key] = value end
