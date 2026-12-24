@@ -81,12 +81,19 @@ end)
 ---@param items string|string[]
 ---@return string[]
 local function cardList(items)
-    if type(items) == 'string' then return { items } end
+    if type(items) == 'string' then items = { items } end
 
     local list = {}
     if type(items) ~= 'table' then return list end
 
-    for _, name in pairs(items) do list[#list + 1] = name end
+    for _, name in pairs(items) do
+        if cards.exists(name) then
+            list[#list + 1] = name
+        else
+            lib.print.warn(('%s asked for card type %s, which is not in configs/server.lua'):format(GetInvokingResource() or resource, name))
+        end
+
+    end
 
     return list
 end
