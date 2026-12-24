@@ -91,7 +91,7 @@ exports.ox_inventory:displayMetadata({
     citizenid = 'eID',
 })
 
-AddEventHandler('onPlayerDropped', function(serverId)
+RegisterNetEvent('onPlayerDropped', function(serverId)
     visuals.update(serverId, nil)
 end)
 
