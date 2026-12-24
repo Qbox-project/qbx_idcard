@@ -143,11 +143,11 @@ local function play(anim)
     current.loading = anim
 
     CreateThread(function()
-        local loaded = pcall(lib.requestAnimDict, anim.dict)
+        local loaded, err = pcall(lib.requestAnimDict, anim.dict)
         local wanted = holding == current and current.loading == anim
         if current.loading == anim then current.loading = nil end
 
-        if not loaded then return end
+        if not loaded then return lib.print.error(err) end
 
         if not wanted then return RemoveAnimDict(anim.dict) end
 
