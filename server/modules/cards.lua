@@ -45,6 +45,16 @@ local function newCardId(prefix)
 end
 
 ---@param src integer
+---@param citizenid string?
+---@return boolean
+local function isCitizen(src, citizenid)
+    local player = citizenid and qbx:GetPlayer(src)
+
+    return player ~= nil and player.PlayerData.citizenid == citizenid
+end
+
+---@param src integer
+---@param source? string old photo to convert instead of taking a new one
 ---@return string?
 local function capturePhoto(src, source)
     local player = qbx:GetPlayer(src)
@@ -160,10 +170,10 @@ local function stamp(src, name, slot)
     local holderCitizenid = player and player.PlayerData.citizenid
     local mugShot = original.mugShot
     local old = photos.legacy(mugShot)
-    local converted = old and (photos.inspect(old) and old or capturePhoto(src, old))
+    local converted = old and (photos.inspect(old) and old or ownsIdentity and capturePhoto(src, old))
     if mugShot and not old then return end
 
-    metadata.photoId = converted and photos.store(converted)
+    metadata.photoId = converted and photos.store(converted) or nil
     if not mugShot and ownsIdentity then metadata.photoId = currentPhoto(src, metadata.citizenid) end
 
     if metadata.photoId and ownsIdentity then photos.seedCurrent(metadata.citizenid, metadata.photoId) end
@@ -295,25 +305,26 @@ local function photoIdForCard(src, metadata)
         local original = photos.legacy(source)
         if not original then return end
 
-        local data = photos.inspect(original) and original or capturePhoto(src, original)
+        local citizenid = old and old.citizenid or metadata.citizenid
+        local own = isCitizen(src, citizenid)
+        local data = photos.inspect(original) and original or own and capturePhoto(src, original)
         local ok
         if data then ok, photoId = pcall(photos.store, data) end
 
         if not ok or not photoId then return nil, original end
 
-        if not photos.link(metadata.cardId, old and old.citizenid or metadata.citizenid, photoId) then return nil, original end
+        if not photos.link(metadata.cardId, citizenid, photoId) then return nil, original end
 
         if not pcall(photos.fill, metadata.cardId, photoId) then return nil, original end
 
-        pcall(photos.seedCurrent, old and old.citizenid or metadata.citizenid, photoId)
+        if own then pcall(photos.seedCurrent, citizenid, photoId) end
 
         return (photos.forCard(metadata.cardId))
     end
 
     photoId = metadata.photoId
     if not photoId then
-        local player = qbx:GetPlayer(src)
-        if not player or player.PlayerData.citizenid ~= metadata.citizenid then return end
+        if not isCitizen(src, metadata.citizenid) then return end
 
         photoId = currentPhoto(src, metadata.citizenid)
     end
