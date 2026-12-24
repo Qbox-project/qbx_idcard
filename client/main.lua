@@ -41,8 +41,8 @@ end)
 lib.callback.register(event('client:photo'), photo.capture)
 
 AddStateBagChangeHandler(STATE, nil, function(bagName, _, value)
-    local player = GetPlayerFromStateBagName(bagName)
-    if player ~= 0 then visuals.update(GetPlayerServerId(player), value) end
+    local serverId = tonumber(bagName:match('^player:(%d+)$'))
+    if serverId then visuals.update(serverId, value) end
 
 end)
 
