@@ -287,6 +287,7 @@ end
 function holder.start(token, own)
     if holding then holder.stop() end
 
+    camera.stop()
     holding = { token = token, own = own, mode = 'hold', back = false, flashUntil = 0, pauseUntil = 0, inputAfter = GetGameTimer() + 400 }
     bridge.setBusy(true)
     lib.disableControls:Add(BLOCKED)

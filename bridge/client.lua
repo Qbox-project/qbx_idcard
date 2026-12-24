@@ -39,4 +39,6 @@ AddStateBagChangeHandler('invBusy', ('player:%s'):format(cache.serverId), functi
 
 end)
 
+if LocalPlayer.state.invBusy == LOCK then bridge.setBusy(false) end
+
 return bridge
