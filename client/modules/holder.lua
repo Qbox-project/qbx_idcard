@@ -282,6 +282,15 @@ function holder.start(token, own)
     bridge.setBusy(true)
     lib.disableControls:Add(BLOCKED)
     handoverKey:disable(false)
+
+    CreateThread(function()
+        while holding and holding.token == token do
+            lib.disableControls()
+            Wait(0)
+        end
+
+    end)
+
     bridge.disarm()
     play(poseAnim('hold'))
 
@@ -290,8 +299,6 @@ function holder.start(token, own)
 
         while holding and holding.token == token do
             local now = GetGameTimer()
-
-            lib.disableControls()
 
             if holding.mode == 'hold' then
                 handleInput(now)
