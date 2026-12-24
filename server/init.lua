@@ -19,8 +19,12 @@ MySQL.ready(function()
     photos.initialize()
 
     local hours = (config.photos.cleanup or {}).intervalHours or 0
-    if hours > 0 then
-        SetInterval(function() photos.collect() end, hours * 3600000)
+
+    while hours > 0 do
+        local ok, err = pcall(photos.collect)
+        if not ok then lib.print.error(err) end
+
+        Wait(hours * 3600000)
     end
 
 end)
