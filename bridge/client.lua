@@ -1,5 +1,8 @@
 local bridge = {}
 
+local LOCK <const> = cache.resource
+local locked = false
+
 ---@param text string
 ---@param kind? 'error'|'info'|'success'
 function bridge.notify(text, kind)
@@ -8,7 +11,26 @@ end
 
 ---@param busy boolean
 function bridge.setBusy(busy)
-    LocalPlayer.state.invBusy = busy
+    local state = LocalPlayer.state
+    locked = busy
+
+    if busy then
+        if not state.invBusy then state.invBusy = LOCK end
+    elseif state.invBusy == LOCK then
+        state.invBusy = false
+    end
+
 end
+
+-- ox_lib puts back the lock it found once its progress bar ends, by which time the card can be gone.
+AddStateBagChangeHandler('invBusy', ('player:%s'):format(cache.serverId), function(_, _, value)
+    if value ~= LOCK or locked then return end
+
+    SetTimeout(0, function()
+        if not locked then bridge.setBusy(false) end
+
+    end)
+
+end)
 
 return bridge
