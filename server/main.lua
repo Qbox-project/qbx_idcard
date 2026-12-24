@@ -1,3 +1,5 @@
+lib.versionCheck('Qbox-project/qbx_idcard')
+
 local bridge = require 'bridge.server'
 local cards = require 'server.modules.cards'
 local shows = require 'server.modules.shows'
