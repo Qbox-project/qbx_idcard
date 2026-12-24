@@ -474,12 +474,12 @@ function shows.giveBack(src)
     local show = heldBy(src)
     if not show or show.owner == src then return end
 
-    if not near(src, show.owner, config.tolerance.give) then
-        return notify(src, locale('notify.get_closer'), 'error')
-    end
+    local close = near(src, show.owner, config.tolerance.give)
 
-    if byHolder[show.owner] or offers[show.owner] then
-        return notify(src, locale('notify.hands_full'), 'error')
+    if not close or byHolder[show.owner] or offers[show.owner] then
+        if not onFoot(src) then return finish(show, locale('notify.returned')) end
+
+        return notify(src, locale(close and 'notify.hands_full' or 'notify.get_closer'), 'error')
     end
 
     moveTo(show, show.owner)
