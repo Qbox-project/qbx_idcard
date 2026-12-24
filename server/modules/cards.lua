@@ -178,8 +178,6 @@ local function stamp(src, name, slot)
     metadata.photoId = converted and photos.store(converted) or nil
     if not old and ownsIdentity then metadata.photoId = currentPhoto(src, metadata.citizenid) end
 
-    if metadata.photoId and ownsIdentity then photos.seedCurrent(metadata.citizenid, metadata.photoId) end
-
     player = qbx:GetPlayer(src)
     if not player or player.PlayerData.citizenid ~= holderCitizenid or not blank(src, name, slot)
         or bridge.getSlot(src, slot).metadata.citizenid ~= original.citizenid
@@ -315,8 +313,6 @@ local function photoIdForCard(src, metadata)
         if not photos.link(metadata.cardId, citizenid, photoId) then return nil, original end
 
         if not pcall(photos.fill, metadata.cardId, photoId) then return nil, original end
-
-        if own then pcall(photos.seedCurrent, citizenid, photoId) end
 
         return (photos.forCard(metadata.cardId))
     end

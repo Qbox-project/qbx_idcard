@@ -257,17 +257,6 @@ function photos.setCurrent(citizenid, photoId)
     )
 end
 
----@param citizenid string
----@param photoId integer
-function photos.seedCurrent(citizenid, photoId)
-    if type(citizenid) ~= 'string' or citizenid == '' then return end
-
-    MySQL.insert.await(
-        'INSERT INTO `qbx_idcard_profiles` (`citizenid`, `photo_id`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `citizenid` = `citizenid`',
-        { citizenid, photoId }
-    )
-end
-
 ---@param cardId string
 ---@return boolean
 function photos.cardExists(cardId)
