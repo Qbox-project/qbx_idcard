@@ -328,11 +328,12 @@ function photos.collect()
     local total = 0
 
     for _ = 1, 20 do
-        local removed = provider.collect(settings.graceMinutes or 60, 500)
+        local removed, found = provider.collect(settings.graceMinutes or 60, 500)
         total = total + removed
 
-        if removed < 500 then break end
+        if (found or removed) < 500 then break end
 
+        Wait(100)
     end
 
     local kept = {}
