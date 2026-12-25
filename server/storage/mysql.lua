@@ -1,5 +1,11 @@
 local provider = {}
 
+local UNUSED <const> = [[
+    `used_at` < (CURRENT_TIMESTAMP - INTERVAL ? MINUTE)
+    AND NOT EXISTS (SELECT 1 FROM `qbx_idcard_cards` c WHERE c.`photo_id` = `qbx_idcard_photo_store`.`id`)
+    AND NOT EXISTS (SELECT 1 FROM `qbx_idcard_profiles` p WHERE p.`photo_id` = `qbx_idcard_photo_store`.`id`)
+]]
+
 ---@param body string base64 image bytes
 ---@param mime string
 ---@param bytes integer
@@ -31,15 +37,19 @@ end
 
 ---@param graceMinutes integer
 ---@param limit integer
----@return integer
+---@return integer removed
+---@return integer found photos that were unused when the search ran
 function provider.collect(graceMinutes, limit)
-    return MySQL.update.await([[
-        DELETE FROM `qbx_idcard_photo_store`
-        WHERE `used_at` < (CURRENT_TIMESTAMP - INTERVAL ? MINUTE)
-          AND NOT EXISTS (SELECT 1 FROM `qbx_idcard_cards` c WHERE c.`photo_id` = `qbx_idcard_photo_store`.`id`)
-          AND NOT EXISTS (SELECT 1 FROM `qbx_idcard_profiles` p WHERE p.`photo_id` = `qbx_idcard_photo_store`.`id`)
-        LIMIT ?
-    ]], { graceMinutes, limit }) or 0
+    -- A DELETE that searches the whole table locks it and keeps new cards waiting.
+    local rows = MySQL.query.await(('SELECT `id` FROM `qbx_idcard_photo_store` WHERE %s LIMIT ?'):format(UNUSED), { graceMinutes, limit })
+    if not rows or #rows == 0 then return 0, 0 end
+
+    local ids = {}
+    for i = 1, #rows do ids[i] = rows[i].id end
+
+    local removed = MySQL.update.await(('DELETE FROM `qbx_idcard_photo_store` WHERE `id` IN (?) AND %s'):format(UNUSED), { ids, graceMinutes }) or 0
+
+    return removed, #ids
 end
 
 -- The previous in-hand PR used this table; keep it untouched for lazy conversion.
