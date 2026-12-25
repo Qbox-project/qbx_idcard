@@ -52,19 +52,31 @@ function provider.collect(graceMinutes, limit)
     return removed, #ids
 end
 
--- The previous in-hand PR used this table; keep it untouched for lazy conversion.
+-- The previous in-hand PR used this table; keep it for lazy conversion.
 local hasLegacy
 
----@param cardId string
----@return { citizenid: string, photo: string }?
-function provider.oldCard(cardId)
+---@return boolean
+local function hasOldTable()
     if hasLegacy == nil then
         hasLegacy = MySQL.scalar.await('SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?', { 'qbx_idcard_photos' }) ~= nil
     end
 
-    if not hasLegacy then return end
+    return hasLegacy
+end
+
+---@param cardId string
+---@return { citizenid: string, photo: string }?
+function provider.oldCard(cardId)
+    if not hasOldTable() then return end
 
     return MySQL.single.await('SELECT `citizenid`, `photo` FROM `qbx_idcard_photos` WHERE `card_id` = ?', { cardId })
+end
+
+---@param citizenid string
+function provider.forgetOldCards(citizenid)
+    if not hasOldTable() then return end
+
+    MySQL.update.await('DELETE FROM `qbx_idcard_photos` WHERE `citizenid` = ?', { citizenid })
 end
 
 return provider

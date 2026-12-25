@@ -265,6 +265,8 @@ function photos.forget(citizenid)
         { query = 'DELETE FROM `qbx_idcard_cards` WHERE `citizenid` = ?', values = { citizenid } },
         { query = 'DELETE FROM `qbx_idcard_profiles` WHERE `citizenid` = ?', values = { citizenid } },
     })
+
+    if provider.forgetOldCards then provider.forgetOldCards(citizenid) end
 end
 
 ---@param cardId string
