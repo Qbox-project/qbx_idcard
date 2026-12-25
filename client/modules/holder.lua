@@ -135,6 +135,9 @@ local function windowDict(vehicle)
     return WINDOW.std
 end
 
+---@type table<string, true>
+local reported = {}
+
 ---@param anim { dict: string, clip: string }
 local function play(anim)
     local current = holding
@@ -147,7 +150,14 @@ local function play(anim)
         local wanted = holding == current and current.loading == anim
         if current.loading == anim then current.loading = nil end
 
-        if not loaded then return lib.print.error(err) end
+        if not loaded then
+            if not reported[err] then
+                reported[err] = true
+                lib.print.error(('The card is held without this animation, check the poses in configs/client.lua: %s'):format(err))
+            end
+
+            return
+        end
 
         if not wanted then return RemoveAnimDict(anim.dict) end
 
