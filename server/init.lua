@@ -1,3 +1,5 @@
+assert(lib.checkDependency('ox_lib', '3.27.0', true))
+
 local config = require 'configs.server'
 local photos = require 'server.modules.photos'
 local bridge = require 'bridge.server'
