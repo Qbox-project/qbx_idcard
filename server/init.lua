@@ -36,6 +36,8 @@ AddEventHandler('playerDropped', function()
     cards.drop(source)
 end)
 
+AddEventHandler('qbx_core:server:characterDeleted', photos.forget)
+
 AddEventHandler('onResourceStop', function(name)
     if name == resource then shows.clear() end
 
