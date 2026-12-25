@@ -76,7 +76,7 @@ Prompts, notifications, the key binding and the `/issueid` help use ox_lib local
 Drop-in replacement for the default setup. If you changed the old `config/shared.lua`, see the last point.
 
 - Same item names: `id_card`, `driver_license`, `weaponlicense`, `lawyerpass`.
-- `exports.qbx_idcard:GetMetaLicense(source, items)` and `exports.qbx_idcard:CreateMetaLicense(source, items)` still work, so `qbx_core` starter items and `qbx_cityhall` keep giving cards.
+- `exports.qbx_idcard:GetMetaLicense(source, items)` and `exports.qbx_idcard:CreateMetaLicense(source, items)` still work, so `qbx_core` starter items and `qbx_cityhall` keep giving cards. `CreateMetaLicense` now returns whether all cards were given.
 - Card metadata keeps the old fields (`cardtype`, `citizenid`, `firstname`, `lastname`, `birthdate`, `sex`, `nationality`, `badge`), and the inventory tooltip shows the same details.
 - Cards players already own keep working. The first time one is used, it gets a card number, and its saved `mugShot` becomes the card photo (a new photo is taken if it has none or an unusable one, such as a web address).
 - The server event `um-idcard:server:sendData` still shows a card, but only if the player carries that item. The popup is gone, and with it the `um-idcard:client:*` events.
