@@ -87,22 +87,26 @@ end)
 
 ---@param items string|string[]
 ---@return string[]
+---@return boolean complete whether every requested card type exists
 local function cardList(items)
     if type(items) == 'string' then items = { items } end
 
     local list = {}
-    if type(items) ~= 'table' then return list end
+    if type(items) ~= 'table' then return list, false end
+
+    local complete = next(items) ~= nil
 
     for _, name in pairs(items) do
         if cards.exists(name) then
             list[#list + 1] = name
         else
+            complete = false
             lib.print.warn(('%s asked for card type %s, which is not in configs/server.lua'):format(GetInvokingResource() or resource, name))
         end
 
     end
 
-    return list
+    return list, complete
 end
 
 ---@param src integer
@@ -121,15 +125,17 @@ end)
 
 ---@param src integer
 ---@param items string|string[]
+---@return boolean given whether all cards were given
 exports('CreateMetaLicense', function(src, items)
-    local list = cardList(items)
+    local list, given = cardList(items)
 
     for i = 1, #list do
         local metadata = cards.legacyMetadata(src, list[i])
-        if metadata then bridge.addItem(src, list[i], metadata) end
+        if not metadata or not bridge.addItem(src, list[i], metadata) then given = false end
 
     end
 
+    return given
 end)
 
 AddEventHandler('um-idcard:server:sendData', function(src, name, metadata)
