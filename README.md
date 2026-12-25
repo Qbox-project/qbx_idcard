@@ -10,7 +10,7 @@ Physical ID cards for Qbox. The card is a real prop in the player's hand. Its fr
 
 ## Requirements
 
-- ox_lib
+- ox_lib 3.27.0 or newer
 - oxmysql
 - qbx_core
 - ox_inventory
