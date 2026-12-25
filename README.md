@@ -21,7 +21,7 @@ New cards reuse the character's current photo. Admins can retake it with `/idcar
 
 Unused photos are removed after the configured grace period (60 minutes): when the resource starts, every 24 hours and with `/idcardcleanup`. Neither cards nor character profiles may reference a photo being removed. Configure this and the storage provider in `configs/server.lua`; no external image host is required.
 
-Upgrading the earlier in-hand version: keep `qbx_idcard_photos`. Its rows are imported lazily when the corresponding card is used. Images over 60 KB or 256 pixels are re-encoded first, only by the client of the character named on the card; until then the card shows the original. Failed conversions retain the old row for retry. The old table is never dropped automatically. Original inventory `mugShot` photos are imported on first use too.
+Upgrading the earlier in-hand version: keep `qbx_idcard_photos`. Its rows are imported lazily when the corresponding card is used. Images over 60 KB or 256 pixels are re-encoded first, only by the client of the character named on the card; until then the card shows the original. Failed conversions retain the old row for retry. The old table is never dropped automatically; only the rows of a deleted character are removed. Original inventory `mugShot` photos are imported on first use too.
 
 ## Items
 
