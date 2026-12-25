@@ -28,14 +28,11 @@ function bridge.setBusy(busy)
 
 end
 
--- ox_lib puts back the lock it found once its progress bar ends, by which time the card can be gone.
+-- When a progress bar ends, ox_lib puts back the lock it found or, before 3.37.2, clears it.
 AddStateBagChangeHandler('invBusy', ('player:%s'):format(cache.serverId), function(_, _, value)
-    if value ~= LOCK or locked then return end
+    if value and value ~= LOCK then return end
 
-    SetTimeout(0, function()
-        if not locked then bridge.setBusy(false) end
-
-    end)
+    SetTimeout(0, function() bridge.setBusy(locked) end)
 
 end)
 
