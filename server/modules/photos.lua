@@ -257,6 +257,16 @@ function photos.setCurrent(citizenid, photoId)
     )
 end
 
+---@param citizenid string
+function photos.forget(citizenid)
+    if type(citizenid) ~= 'string' or citizenid == '' then return end
+
+    MySQL.transaction.await({
+        { query = 'DELETE FROM `qbx_idcard_cards` WHERE `citizenid` = ?', values = { citizenid } },
+        { query = 'DELETE FROM `qbx_idcard_profiles` WHERE `citizenid` = ?', values = { citizenid } },
+    })
+end
+
 ---@param cardId string
 ---@return boolean
 function photos.cardExists(cardId)
